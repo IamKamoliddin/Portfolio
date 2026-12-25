@@ -6,7 +6,6 @@ import { skillCategories } from '../data/skills.js';
  */
 export const tools = {
   ...Object.fromEntries(skillCategories.flatMap(({ skills }) => skills.map((skill) => [skill.name, skill]))),
-  Matplotlib: { icon: 'charts', color: '#e2672e' },
   'Data Analytics': { icon: 'charts', color: '#e2672e' },
   AI: { icon: 'ai', color: '#8a5cf0' },
   'Gemini API': { icon: 'ai', color: '#8a5cf0' },

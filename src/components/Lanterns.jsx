@@ -11,8 +11,22 @@ const lanterns = [
   [94, 0.85, 29, 20, true],
 ];
 
-/** Paper lanterns drifting up over the city. */
-export default function Lanterns({ className = '' }) {
+/** A paper lantern with a flame inside. */
+export function Lantern({ className = '' }) {
+  return (
+    <svg viewBox="0 0 48 62" className={className} aria-hidden="true">
+      <path d="M9 8Q24 0 39 8L43 36Q41 48 33 52H15Q7 48 5 36Z" fill="#f59a34" />
+      <path d="M14 7Q24 2 34 7L37 36Q35 48 30 52H18Q13 48 11 36Z" fill="#ffbf5a" />
+      <path d="M19 5.5Q24 3.5 29 5.5L30.5 36Q30 48 27 52H21Q18 48 17.5 36Z" fill="#ffe6ae" />
+      <path d="M24 32c5 6 5 9 5 11a5 5 0 0 1-10 0c0-2 0-5 5-11z" fill="#fffbe9" />
+      <path d="M6.4 26Q24 32 41.6 26" fill="none" stroke="#c9671c" strokeOpacity="0.45" strokeWidth="1.2" />
+      <path d="M14 53H34" stroke="#a4541a" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Paper lanterns drifting over the city, and the ones the visitor lights. */
+export default function Lanterns({ lit = [], onGone, className = '' }) {
   return (
     <div aria-hidden="true" className={`pointer-events-none overflow-hidden ${className}`}>
       {lanterns.map(([left, scale, pace, start, high]) => (
@@ -21,11 +35,17 @@ export default function Lanterns({ className = '' }) {
           className={`lantern ${high ? 'lantern-high' : ''}`}
           style={{ left: `${left}%`, '--scale': scale, '--pace': `${pace}s`, '--start': `-${start}s` }}
         >
-          <svg viewBox="0 0 48 60" className="w-11">
-            <path d="M9 8Q24 0 39 8L43 36Q41 48 33 51H15Q7 48 5 36Z" fill="#ffb547" />
-            <path d="M17 6Q24 3 31 6L33 34Q32 47 28 51H20Q16 47 15 34Z" fill="#ffe0a0" />
-            <path d="M14 51H34" stroke="#b4641a" strokeWidth="3" strokeLinecap="round" />
-          </svg>
+          <Lantern className="w-11" />
+        </span>
+      ))}
+      {lit.map(({ id, left, drift, scale }) => (
+        <span
+          key={id}
+          className="lantern lantern-lit"
+          style={{ left: `${left}%`, '--drift': `${drift}rem`, '--scale': scale }}
+          onAnimationEnd={() => onGone(id)}
+        >
+          <Lantern className="w-11" />
         </span>
       ))}
     </div>

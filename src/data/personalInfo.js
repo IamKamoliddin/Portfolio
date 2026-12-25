@@ -68,6 +68,8 @@ export const personalInfo = {
       'What keeps me interested is the problem-solving. A raw dataset or an empty code editor both start as a question, and I like working through it until there is something practical at the end.',
       'I’m still early in my path and I treat it that way: I keep learning, and I build projects to test what I’ve learned. In the long run I want to work with international teams and create solutions that make a meaningful difference.',
     ],
+    // Words of the first paragraph shown in color.
+    highlights: ['technology', 'data', 'software development', 'Millat Umidi University'],
     // Shown as tiles under the text. Icons: study, interests, learning, travel.
     // The globe above them uses `location`.
     facts: [

@@ -2,10 +2,10 @@ import { useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, ChevronUp } from 'lucide-react';
 import Button from '../components/Button.jsx';
 import CertificatePaper from '../components/CertificatePaper.jsx';
+import GalleryHall from '../components/GalleryHall.jsx';
+import Gilded from '../components/Gilded.jsx';
 import Reveal from '../components/Reveal.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
-import { Band } from '../components/SkillRibbon.jsx';
-import StarMark from '../components/StarMark.jsx';
 import Tilt from '../components/Tilt.jsx';
 import { certificates } from '../lib/certificates.js';
 
@@ -31,15 +31,17 @@ function CertificateLink({ href, title, children }) {
 function Certificate({ title, issuer, date, file, isPdf, url }) {
   const picture = (
     <Tilt max={8}>
-      {file && !isPdf ? (
-        <img src={file} alt="" loading="lazy" decoding="async" className="paper-photo" />
-      ) : (
-        <CertificatePaper>
-          <span className="paper-label">Certificate</span>
-          <span className="display paper-title">{title}</span>
-          {issuer && <span className="line-clamp-1 max-w-[80%] text-[0.9375rem]">{issuer}</span>}
-        </CertificatePaper>
-      )}
+      <Gilded>
+        {file && !isPdf ? (
+          <img src={file} alt="" loading="lazy" decoding="async" className="paper-photo" />
+        ) : (
+          <CertificatePaper>
+            <span className="paper-label">Certificate</span>
+            <span className="display paper-title">{title}</span>
+            {issuer && <span className="line-clamp-1 max-w-[80%] text-[0.9375rem]">{issuer}</span>}
+          </CertificatePaper>
+        )}
+      </Gilded>
     </Tilt>
   );
   return (
@@ -93,7 +95,7 @@ function CertificateList() {
   };
 
   return (
-    <div className="shell pb-[clamp(4.5rem,10vw,8rem)] pt-10">
+    <div className="shell pb-[clamp(4.5rem,10vw,8rem)] pt-20">
       <ul id="certificate-list" ref={listRef} className="certificate-list">
         {shown.map((certificate, index) => (
           <li key={certificate.id}>
@@ -119,48 +121,6 @@ function CertificateList() {
   );
 }
 
-/** An empty wall, waiting: one sealed certificate between two outlines. */
-function ComingSoon() {
-  return (
-    <div aria-hidden="true" className="certificate-wall">
-      <div className="shell relative">
-        <svg viewBox="0 0 100 10" preserveAspectRatio="none" className="certificate-cord">
-          <path
-            d="M-60 -38Q50 58 160 -38"
-            fill="none"
-            stroke="var(--gold)"
-            strokeWidth="3"
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-        <div className="certificate-row">
-          {[true, false, true].map((planned, index) => (
-            <div key={index} className={`hanging ${planned ? 'hanging-side' : 'hanging-main'}`}>
-              <StarMark className="hanging-pin text-gold" />
-              <Tilt max={10}>
-                <CertificatePaper planned={planned}>
-                  <span className="paper-label">Certificate</span>
-                  <span className="display paper-soon">Coming soon</span>
-                  <span className="paper-line w-1/2" />
-                  <span className="paper-line w-1/3" />
-                </CertificatePaper>
-              </Tilt>
-            </div>
-          ))}
-        </div>
-      </div>
-      <Band className="ribbon-lapis certificate-ribbon">
-        {Array.from({ length: 10 }, (_, index) => (
-          <span key={index} className="display ribbon-area flex items-center whitespace-nowrap">
-            Coming soon
-            <StarMark className="ribbon-star text-[#ffce6b]" />
-          </span>
-        ))}
-      </Band>
-    </div>
-  );
-}
-
 export default function Certificates() {
   const waiting = certificates.length === 0;
   return (
@@ -176,7 +136,7 @@ export default function Certificates() {
             : 'What I’ve studied and completed.'}
         </SectionHeading>
       </div>
-      {waiting ? <ComingSoon /> : <CertificateList />}
+      {waiting ? <GalleryHall /> : <CertificateList />}
     </section>
   );
 }

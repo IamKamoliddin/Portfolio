@@ -1,4 +1,4 @@
-import { Tile } from './JourneyScene.jsx';
+import { Tower } from './JourneyScene.jsx';
 import Tilt from './Tilt.jsx';
 
 /** Pointed arch, centered on x = 200 and standing on the bottom edge. */
@@ -14,10 +14,124 @@ const stars = Array.from({ length: 26 }, (_, i) => ({
 }));
 
 const books = [
-  { x: 112, y: 424, w: 176, h: 26, color: '#c96f73' },
-  { x: 126, y: 400, w: 156, h: 24, color: '#4168f2' },
-  { x: 118, y: 379, w: 148, h: 21, color: '#f1ead8' },
+  { x: 112, y: 432, w: 176, h: 26, color: '#c96f73' },
+  { x: 128, y: 410, w: 148, h: 22, color: '#4168f2' },
 ];
+
+const spines = ['#c96f73', '#ffce6b', '#5b7dfa', '#f1ead8', '#6d59e8', '#3fae8a'];
+
+/** Shelves along both walls of the room. */
+function Shelves() {
+  return [104, 250].map((left) => (
+    <g key={left}>
+      <rect x={left - 4} y="196" width="54" height="270" fill="#5a3413" />
+      {[0, 1, 2, 3].map((row) => (
+        <g key={row}>
+          <rect x={left} y={202 + row * 62} width="46" height="54" fill="#2b1708" />
+          {[0, 1, 2, 3, 4].map((n) => {
+            const h = 34 + ((n * 7 + row * 5 + left) % 13);
+            return (
+              <rect
+                key={n}
+                x={left + 1 + n * 9}
+                y={256 + row * 62 - h}
+                width="8"
+                height={h}
+                rx="1.5"
+                fill={spines[(n * 2 + row + (left > 200 ? 3 : 0)) % spines.length]}
+              />
+            );
+          })}
+          <rect x={left - 4} y={256 + row * 62} width="54" height="6" fill="#8a5524" />
+        </g>
+      ))}
+    </g>
+  ));
+}
+
+/** What rises out of the book, page after page. Centered on 0, 0. */
+const lessons = [
+  <>
+    <rect x="-42" y="-30" width="84" height="60" rx="8" fill="#101a4d" stroke="#8fa8ff" strokeWidth="2" />
+    <path d="M-42-16H42" stroke="#8fa8ff" strokeWidth="2" />
+    <path
+      d="M-15-5l-12 11 12 11M15-5l12 11-12 11M6-7l-11 27"
+      fill="none"
+      stroke="#ffce6b"
+      strokeWidth="4.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </>,
+  <>
+    <rect x="-44" y="-32" width="88" height="64" rx="8" fill="#fff" />
+    <path d="M-44-24a8 8 0 0 1 8-8H36a8 8 0 0 1 8 8V-18H-44Z" fill="#e2574f" />
+    <circle cx="-35" cy="-25" r="2.6" fill="#fff" />
+    <circle cx="-26" cy="-25" r="2.6" fill="#fff" />
+    <rect x="-36" y="-10" width="34" height="34" rx="4" fill="#5b7dfa" />
+    <path d="M6-6H34M6 5H34M6 16H24" stroke="#8a96c4" strokeWidth="5" strokeLinecap="round" />
+  </>,
+  <>
+    {[16, 0, -16].map((y) => (
+      <g key={y}>
+        <path d={`M-32 ${y - 8}V${y + 6}A32 11 0 0 0 32 ${y + 6}V${y - 8}Z`} fill="#e58e1a" />
+        <ellipse cy={y - 8} rx="32" ry="11" fill="#ffc46d" stroke="#b56c0e" />
+      </g>
+    ))}
+  </>,
+  <>
+    <path d="M-42 32H42" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+    {[22, 36, 30, 58].map((h, i) => (
+      <rect
+        key={i}
+        x={-38 + i * 20}
+        y={29 - h}
+        width="15"
+        height={h}
+        rx="3"
+        fill={i === 3 ? '#ffce6b' : '#8fa8ff'}
+      />
+    ))}
+  </>,
+];
+
+function Book() {
+  return (
+    <>
+      <path d="M200 398L142 236H258Z" fill="url(#book-light)" />
+      {lessons.map((lesson, i) => (
+        <g key={i} transform="translate(200 296)">
+          <g className={`lesson ${i ? '' : 'lesson-first'}`} style={{ '--delay': `${i * 3.5}s` }}>
+            {lesson}
+          </g>
+        </g>
+      ))}
+      <path
+        d="M100 376Q152 358 200 384Q248 358 300 376V410Q248 394 200 414Q152 394 100 410Z"
+        fill="#8e3b4a"
+      />
+      <path d="M108 366Q156 350 200 376V406Q156 382 108 398Z" fill="#fffaf0" />
+      <path d="M292 366Q244 350 200 376V406Q244 382 292 398Z" fill="#f3e7cd" />
+      <path
+        d="M122 374Q152 366 184 380M122 384Q152 376 184 390M278 374Q248 366 216 380M278 384Q248 376 216 390"
+        fill="none"
+        stroke="#c9b27e"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+      <g className="page-turn">
+        <path d="M292 366Q244 350 200 376V406Q244 382 292 398Z" fill="#f3e7cd" />
+        <path
+          d="M278 374Q248 366 216 380M278 384Q248 376 216 390"
+          fill="none"
+          stroke="#c9b27e"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      </g>
+    </>
+  );
+}
 
 /** One sheet of the scene. `depth` pushes it back or pulls it forward. */
 function Layer({ depth, children }) {
@@ -53,13 +167,20 @@ function Cap() {
 
 /**
  * A portal like those of the Registan, whose great buildings were places of
- * study, with a graduation cap floating over a pile of books. The sheets sit
+ * study: a room of books, one of them open and showing something new on every
+ * page, and a graduation cap still floating overhead. The sheets sit
  * at different depths, so the scene opens up as it tilts. Decorative.
  */
 export default function StudyPortal({ className = '' }) {
   return (
     <Tilt max={11} className={`portal ${className}`}>
-      <div aria-hidden="true" className="portal-scene relative mx-auto aspect-[400/460] w-full max-w-[25rem]">
+      <div aria-hidden="true" className="portal-scene relative mx-auto aspect-[400/460] w-full max-w-[27rem]">
+        <Layer depth={-90}>
+          <g transform="translate(0 40) scale(1 1.18)">
+            <Tower x={-12} />
+            <Tower x={412} />
+          </g>
+        </Layer>
         <Layer depth={-70}>
           <defs>
             <linearGradient id="portal-night" x1="0" y1="0" x2="0" y2="1">
@@ -87,6 +208,7 @@ export default function StudyPortal({ className = '' }) {
             />
           ))}
           <circle cx="200" cy="330" r="190" fill="url(#portal-glow)" />
+          <Shelves />
         </Layer>
         <Layer depth={-35}>
           <path d={`M60 40H340V460H60Z${arch(98, 96)}`} fillRule="evenodd" fill="var(--recess)" />
@@ -130,20 +252,18 @@ export default function StudyPortal({ className = '' }) {
               <rect x={x + 24} y={y} width="2" height={h} fill="#ffce6b" />
             </g>
           ))}
+          <defs>
+            <linearGradient id="book-light" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stopColor="#ffe6a6" stopOpacity="0.85" />
+              <stop offset="1" stopColor="#ffe6a6" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <Book />
         </Layer>
         <Layer depth={70}>
-          <Cap />
-        </Layer>
-        <Layer depth={95}>
-          {[
-            [-6, 128, 'python', '#3f7cc4'],
-            [338, 176, 'pandas', '#6d59e8'],
-            [2, 326, 'javascript', '#d8b40c'],
-          ].map(([x, y, icon, color], i) => (
-            <g key={icon} className="study-tile" style={{ '--delay': `${i * -1.7}s` }}>
-              <Tile x={x} y={y} size={56} icon={icon} color={color} />
-            </g>
-          ))}
+          <g transform="translate(42 -52) scale(0.79)">
+            <Cap />
+          </g>
         </Layer>
       </div>
     </Tilt>

@@ -63,7 +63,7 @@ function Layer({ depth, className = '', children }) {
   return (
     <svg
       viewBox="0 0 400 380"
-      className={`absolute inset-0 size-full overflow-visible ${className}`}
+      className={`absolute inset-x-0 top-0 aspect-[400/380] w-full overflow-visible ${className}`}
       style={{ transform: `translateZ(${depth}px)` }}
     >
       {children}
@@ -142,6 +142,44 @@ function Sky({ time }) {
   );
 }
 
+/** A slim tower beside the gate, with a lamp under its dome. */
+export function Tower({ x, planned }) {
+  const body = `M${x - 15} 380L${x - 11} 142H${x + 11}L${x + 15} 380Z`;
+  const dome = `M${x - 12} 104C${x - 18} 90 ${x - 5} 82 ${x} 70C${x + 5} 82 ${x + 18} 90 ${x + 12} 104Z`;
+  if (planned) {
+    return (
+      <g fill="var(--gate-plan)" stroke="var(--gold)" strokeWidth="2" strokeDasharray="7 6">
+        <path d={body} />
+        <path d={`M${x - 11} 134V104H${x + 11}V134`} />
+        <path d={dome} />
+      </g>
+    );
+  }
+  return (
+    <g>
+      <path d={body} fill="#2443c6" />
+      <path d={`M${x + 2} 142H${x + 11}L${x + 15} 380H${x + 2}Z`} fill="#1b349f" />
+      {[170, 226, 282, 338].map((y) => (
+        <path
+          key={y}
+          d={`M${x - 14} ${y}h28v3h-28zM${x - 14} ${y + 17}h28v3h-28zM${x} ${y + 4}l6 6-6 6-6-6z`}
+          fill="#ffce6b"
+        />
+      ))}
+      <rect x={x - 10} y="104" width="20" height="32" fill="#1b349f" />
+      <path className="lamp" d={`M${x - 5} 134V116Q${x} 108 ${x + 5} 116V134Z`} fill="#ffe39c" />
+      <path d={`M${x - 18} 134h36v8h-36zM${x - 13} 102h26v4h-26z`} fill="#ffce6b" />
+      <path d={dome} fill="#4f74f5" />
+      <path
+        d={`M${x} 70C${x + 5} 82 ${x + 18} 90 ${x + 12} 104H${x + 3}Q${x + 7} 88 ${x} 70Z`}
+        fill="#2f50d6"
+      />
+      <path d={`M${x - 1.2} 72V54h2.4v18z`} fill="#ffce6b" />
+      <circle cx={x} cy="60" r="3.6" fill="#ffce6b" />
+    </g>
+  );
+}
+
 function Gate({ planned }) {
   const ring = `${arch(150, 12)}${arch(128, 42)}`;
   // Not built yet, so the last gate exists only as a drawing.
@@ -153,6 +191,15 @@ function Gate({ planned }) {
           <path d={arch(150, 12)} />
           <path d={arch(128, 42)} />
         </g>
+        <Tower x={26} planned />
+        <Tower x={374} planned />
+        <path
+          d="M8 382H392V394H8ZM-10 394H410V407H-10Z"
+          fill="var(--gate-plan)"
+          stroke="var(--gold)"
+          strokeWidth="2"
+          strokeDasharray="7 6"
+        />
         {studs.map(([x, y]) => (
           <circle key={`${x}-${y}`} cx={x} cy={y} r="2" fill="var(--gold)" />
         ))}
@@ -161,6 +208,10 @@ function Gate({ planned }) {
   }
   return (
     <>
+      <Layer depth={-22}>
+        <Tower x={26} />
+        <Tower x={374} />
+      </Layer>
       <Layer depth={-14}>
         <path d={ring} fillRule="evenodd" fill="#14247a" />
       </Layer>
@@ -176,8 +227,11 @@ function Gate({ planned }) {
             fill="#ffdf96"
           />
         ))}
-        <path d="M46 370H354V382H46Z" fill="#ffce6b" />
-        <path d="M46 374H354V382H46Z" fill="#1b2f9e" />
+        <path d="M8 380H392V393H8Z" fill="#f3e3bd" />
+        <path d="M8 388H392V394H8Z" fill="#cdb27c" />
+        <path d="M-10 394H410V404H-10Z" fill="#fff3d6" />
+        <path d="M-10 402H410V409H-10Z" fill="#bb9d62" />
+        <path d="M8 379H392V382H8Z" fill="#ffce6b" />
       </Layer>
     </>
   );
@@ -363,9 +417,10 @@ export default function JourneyScene({ scene, planned = false, className = '' })
   return (
     <Tilt max={12} className={`gate ${className}`}>
       {/* Never clickable: Chrome can place these 3D sheets over links elsewhere on the page. */}
+      <div aria-hidden="true" className={`gate-glow glow-${time}`} />
       <div
         aria-hidden="true"
-        className="pointer-events-none relative aspect-[400/384] w-full [transform-style:preserve-3d]"
+        className="pointer-events-none relative aspect-[400/410] w-full [transform-style:preserve-3d]"
       >
         <Sky time={time} />
         <Gate planned={planned} />

@@ -22,6 +22,7 @@ export default function CertificatePaper({ planned = false, children }) {
     return (
       <div className="paper paper-planned">
         <StarMark hollow className="size-12 text-gold" />
+        {children}
         <span className="paper-line w-3/5" />
         <span className="paper-line w-2/5" />
       </div>

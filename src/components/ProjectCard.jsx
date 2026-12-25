@@ -40,14 +40,30 @@ export function ProjectMeta({ project }) {
 /** Text beside a colored stage on wide screens, below it on narrow ones. */
 export default function ProjectCard({ project, activeSkill, onOpen }) {
   const { features = [], featuresTitle } = project.details;
+  const [name, subtitle] = project.title.split(' — ');
   return (
-    <article
-      className={`project-card tone-${project.tone} group grid h-full overflow-hidden md:grid-cols-[1.12fr_1fr]`}
-    >
-      <ProjectPreview project={project} className="aspect-[400/260] w-full md:aspect-auto md:h-full" />
+    <article className={`project-card tone-${project.tone} group grid h-full md:grid-cols-[1.12fr_1fr]`}>
+      <ProjectPreview
+        project={project}
+        className="aspect-[400/330] w-full rounded-t-[17px] md:aspect-auto md:h-full md:rounded-r-none md:rounded-bl-[17px]"
+      />
       <div className="flex flex-col justify-center p-6 sm:p-8 lg:px-10 lg:py-6">
         <ProjectMeta project={project} />
-        <h3 className="display mt-2.5 text-[clamp(1.5rem,2.5vw,2rem)]">{project.title}</h3>
+        <h3 className="mt-3">
+          <span
+            className={`display raised block !leading-[1.05] ${
+              subtitle ? 'text-[clamp(2rem,3.6vw,3rem)]' : 'text-[clamp(1.75rem,2.7vw,2.25rem)]'
+            }`}
+          >
+            {name}
+          </span>
+          {subtitle && (
+            <>
+              <span className="sr-only"> — </span>
+              <span className="mt-2 block text-lg font-semibold lg:text-xl">{subtitle}</span>
+            </>
+          )}
+        </h3>
         <p className="mt-3 text-muted">{project.description}</p>
         {features.length > 0 && (
           <div className="project-features mt-4">
@@ -68,11 +84,14 @@ export default function ProjectCard({ project, activeSkill, onOpen }) {
           {project.technologies.map((tech) => (
             <li
               key={tech}
-              className={`inline-flex items-center gap-1.5 rounded-[5px] border px-2 py-1 text-sm font-medium ${
-                tech === activeSkill ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface'
-              }`}
+              className={`tech ${tech === activeSkill ? 'tech-on' : ''}`}
+              style={{ '--key': tools[tech]?.color }}
             >
-              {tools[tech] && <TechIcon name={tools[tech].icon} className="size-3.5" />}
+              {tools[tech] && (
+                <span className="tech-tile">
+                  <TechIcon name={tools[tech].icon} className="size-4" />
+                </span>
+              )}
               {tech}
             </li>
           ))}

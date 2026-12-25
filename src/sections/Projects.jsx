@@ -13,7 +13,7 @@ export default function Projects({ skillFilter, onClearFilter, onOpenProject }) 
           Data analysis, web development, and one idea I’d like to turn into a product.
         </SectionHeading>
 
-        <div role="status" className="my-5 min-h-11">
+        <div role="status" className={skillFilter ? 'my-5' : 'mt-8'}>
           {skillFilter && (
             <button
               type="button"

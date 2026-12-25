@@ -42,12 +42,12 @@ function NameLine({ children, delay, className = '' }) {
       {[...children].map((letter, index) => (
         <m.span
           key={index}
-          className="inline-block origin-bottom will-change-transform"
+          className="name-letter inline-block origin-bottom will-change-transform"
           initial={{ opacity: 0, y: '45%', rotateX: -95 }}
           animate={{ opacity: 1, y: 0, rotateX: 0 }}
           transition={{ duration: 0.85, delay: delay + index * 0.045, ease }}
         >
-          {letter}
+          <span>{letter}</span>
         </m.span>
       ))}
     </span>

@@ -5,6 +5,8 @@
  * - githubUrl / liveUrl: full URL, or null to hide the button.
  * - image: path in public/, e.g. '/images/projects/electromart.png'. While it
  *   is null, the drawn `preview` ('sales' | 'platform') is used.
+ * - imageZoom: enlarges `image` to trim empty margins, e.g. 1.2.
+ * - parts: true puts Lumina's features around its picture instead of the tools.
  * - shots: optional pictures of a site in a browser and on a phone, per theme.
  * - screenshots: [{ src: '/images/projects/one.png', alt: 'What it shows' }]
  * - status: optional label, e.g. 'Concept'.
@@ -53,6 +55,8 @@ export const projects = [
       'A study platform that brings a student’s calendar, tasks, reading, focus sessions, and an AI study assistant together in one place.',
     technologies: ['React', 'JavaScript', 'Tailwind CSS', 'Node.js', 'Express', 'MySQL', 'Gemini API'],
     image: '/images/projects/lumina.jpg',
+    imageZoom: 1.18,
+    parts: true,
     preview: null,
     githubUrl: null,
     liveUrl: null,

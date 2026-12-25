@@ -71,7 +71,7 @@ export default function ProjectDetails({ project, onClose }) {
           <figure className="py-6">
             <ProjectPreview
               project={project}
-              className="aspect-[400/236] w-full rounded-[4px] sm:aspect-[2/1]"
+              className="preview-wide aspect-[400/236] w-full rounded-[4px] sm:aspect-[2/1]"
             />
             {project.preview && (
               <figcaption className="mt-2 text-sm text-muted">Illustration, not project data.</figcaption>

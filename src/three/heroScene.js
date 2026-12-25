@@ -43,6 +43,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createCarpet, createLampTowers, createSkyLife, mosaicTexture } from './heroExtras.js';
 import { archFrameShape, archShape, letterShapes, starShape } from './shapes.js';
 
 const SPACING = 0.62;
@@ -159,11 +160,13 @@ export function createHeroScene(host, { portraitSrc, tokens = [], phase = 'dusk'
   const ink = new MeshStandardMaterial({ roughness: 0.3, metalness: 0.05 });
   const trim = new MeshStandardMaterial({ roughness: 0.28, metalness: 0.85 });
 
+  const mosaic = new MeshStandardMaterial({ map: mosaicTexture(), roughness: 0.3, metalness: 0.1 });
+
   const portal = new Group();
   scene.add(portal);
   const frames = [
     { width: 3.7, height: 5.1, thickness: 0.3, depth: 0.55, z: 0, material: glaze },
-    { width: 3.06, height: 4.6, thickness: 0.27, depth: 0.5, z: -0.42, material: stone },
+    { width: 3.06, height: 4.6, thickness: 0.27, depth: 0.5, z: -0.42, material: mosaic },
     { width: 2.48, height: 4.14, thickness: 0.17, depth: 0.45, z: -0.8, material: glaze },
   ].map(({ width, height, thickness, depth, z, material }) => {
     const geometry = new ExtrudeGeometry(archFrameShape(width, height, thickness), {
@@ -390,6 +393,11 @@ export function createHeroScene(host, { portraitSrc, tokens = [], phase = 'dusk'
     skyline.add(pane);
   });
 
+  const towers = createLampTowers({ stone, glaze, trim, glow: windowGlow });
+  const carpet = createCarpet();
+  const skyLife = createSkyLife();
+  scene.add(towers.root, carpet.root, skyLife.root);
+
   // ---------- Sun and stars ----------
   const glowCanvas = document.createElement('canvas');
   glowCanvas.width = 256;
@@ -603,6 +611,7 @@ export function createHeroScene(host, { portraitSrc, tokens = [], phase = 'dusk'
         ? ['#ffd277', '#e08a2b', '#1c2f9f', 'rgba(255,222,150,0.42)']
         : ['#fffaf0', '#ffdc93', '#8fb0ff', 'rgba(255,255,255,0.75)'],
     );
+    skyLife.setTheme(dark);
     sparks.material.color.set(dark ? '#ffcf6e' : '#ffb52e');
     sparks.material.blending = dark ? AdditiveBlending : NormalBlending;
     sparks.material.needsUpdate = true;
@@ -636,6 +645,8 @@ export function createHeroScene(host, { portraitSrc, tokens = [], phase = 'dusk'
   let frame = 0;
   let visible = false;
   let scroll = 0;
+  // On phones the scene sits under the text instead of beside it.
+  let stacked = false;
 
   const update = (dt) => {
     elapsed += dt;
@@ -716,12 +727,19 @@ export function createHeroScene(host, { portraitSrc, tokens = [], phase = 'dusk'
       const pop = easeOut(intro * 2.6 - 1.1 - (i / STUDS) * 0.5);
       dummy.position.set(point.x, point.y, 0.57);
       dummy.rotation.set(0, 0, t * 0.35 + i);
-      dummy.scale.setScalar(Math.max(0.001, pop));
+      // A shimmer runs up both sides and meets at the point.
+      const climb = 1 - Math.abs(i / (STUDS - 1) - 0.5) * 2;
+      const shimmer = still ? 0 : Math.max(0, 1 - Math.abs(((t * 0.45) % 1.8) - climb) * 5);
+      dummy.scale.setScalar(Math.max(0.001, pop * (1 + shimmer * 0.5)));
       dummy.updateMatrix();
       studs.setMatrixAt(i, dummy.matrix);
     }
     dummy.rotation.set(0, 0, 0);
     studs.instanceMatrix.needsUpdate = true;
+
+    towers.update(easeOut(intro * 1.8 - 0.5));
+    carpet.update(t, dt, easeOut(intro * 1.6 - 0.6), stacked);
+    skyLife.update(t, { stars: shownSky.stars, dark });
 
     skyline.position.y = (1 - easeOut(intro * 1.5 - 0.25)) * -5.5;
     // The sun rises into place, then sinks a little as you scroll away.
@@ -834,6 +852,7 @@ export function createHeroScene(host, { portraitSrc, tokens = [], phase = 'dusk'
   const resize = new ResizeObserver(([entry]) => {
     const { width, height } = entry.contentRect;
     if (!width || !height) return;
+    stacked = width > window.innerWidth * 0.9;
     renderer.setSize(width, height);
     camera.aspect = width / height;
     // Narrow boxes need a wider lens to keep the whole portal in view.
@@ -872,6 +891,7 @@ export function createHeroScene(host, { portraitSrc, tokens = [], phase = 'dusk'
     const token = raycaster.intersectObjects(floaters)[0]?.object;
     const tapped = floaters.find((mesh) => mesh === token || mesh === token?.parent);
     if (tapped) tapped.userData.hop = 1;
+    if (raycaster.intersectObject(carpet.mesh)[0]) carpet.spin();
     const hit = new Vector3();
     if (raycaster.ray.intersectPlane(ground, hit) && hit.z > -9) ripple(hit.x, hit.z);
     else ripple(0, 0.6);
@@ -911,6 +931,9 @@ export function createHeroScene(host, { portraitSrc, tokens = [], phase = 'dusk'
     [
       glaze,
       stone,
+      mosaic,
+      ...carpet.materials,
+      ...skyLife.materials,
       wall,
       windowGlow,
       streak.material,
@@ -930,6 +953,8 @@ export function createHeroScene(host, { portraitSrc, tokens = [], phase = 'dusk'
     });
     tiles.dispose();
     studs.dispose();
+    carpet.dispose();
+    skyLife.dispose();
     room.dispose();
     scene.environment.dispose();
     environment.dispose();

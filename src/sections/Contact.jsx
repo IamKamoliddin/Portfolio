@@ -1,14 +1,12 @@
-import { useEffect, useState } from 'react';
-import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Check, Copy, Mail } from 'lucide-react';
+import ChannelCard from '../components/ChannelCard.jsx';
 import ContactForm from '../components/ContactForm.jsx';
-import Lanterns from '../components/Lanterns.jsx';
+import Lanterns, { Lantern } from '../components/Lanterns.jsx';
 import Reveal from '../components/Reveal.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
 import Skyline from '../components/Skyline.jsx';
-import StarMark from '../components/StarMark.jsx';
 import StarSky from '../components/StarSky.jsx';
-import TechIcon from '../components/TechIcon.jsx';
-import Tilt from '../components/Tilt.jsx';
 import { useLocalTime } from '../hooks/useLocalTime.js';
 import { contactEndpoint } from '../lib/contactForm.js';
 import { describeOffset, minutesAheadOfVisitor } from '../lib/tashkentTime.js';
@@ -18,9 +16,27 @@ const { contact, links, location, name } = personalInfo;
 
 const lastPart = (url) => url.replace(/\/+$/, '').split('/').pop();
 const channels = [
-  { icon: 'github', label: 'GitHub', href: links.github, handle: (url) => lastPart(url) },
-  { icon: 'linkedin', label: 'LinkedIn', href: links.linkedin, handle: () => name },
-  { icon: 'telegram', label: 'Telegram', href: links.telegram, handle: (url) => `@${lastPart(url)}` },
+  {
+    icon: 'github',
+    label: 'GitHub',
+    action: 'See my code',
+    href: links.github,
+    handle: (url) => lastPart(url),
+  },
+  {
+    icon: 'linkedin',
+    label: 'LinkedIn',
+    action: 'Connect',
+    href: links.linkedin,
+    handle: () => name,
+  },
+  {
+    icon: 'telegram',
+    label: 'Telegram',
+    action: 'Message me',
+    href: links.telegram,
+    handle: (url) => `@${lastPart(url)}`,
+  },
 ].filter(({ href }) => href);
 
 function CopyEmail() {
@@ -54,45 +70,32 @@ function CopyEmail() {
   );
 }
 
-/** A glazed tile with the brand's mark set in an eight-point star. */
-function Channel({ icon, label, href, handle }) {
-  return (
-    <Tilt max={9} className="h-full">
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="channel tilt-light group flex h-full items-center gap-4 rounded-card border border-line bg-surface p-4 sm:flex-col sm:items-start sm:gap-6 sm:p-6"
-      >
-        <span className="relative grid size-14 shrink-0 place-items-center sm:size-[4.5rem]">
-          <StarMark className="absolute inset-0 size-full text-gold transition-transform duration-700 ease-out-soft group-hover:rotate-[135deg]" />
-          <span className="relative text-[#241900]">
-            <TechIcon name={icon} className="size-5 sm:size-7" />
-          </span>
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="display block text-xl sm:text-2xl">{label}</span>
-          <span className="block truncate text-muted">{handle(href)}</span>
-          <span className="sr-only">(opens in a new tab)</span>
-        </span>
-        <ArrowUpRight
-          className="size-6 shrink-0 text-muted transition-[translate,color] duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent sm:absolute sm:right-5 sm:top-5"
-          aria-hidden="true"
-        />
-      </a>
-    </Tilt>
-  );
-}
+/** The most lanterns a visitor can have in the sky at once. */
+const MOST = 12;
 
 export default function Contact() {
   const time = useLocalTime(location.timeZone);
   const minutes = minutesAheadOfVisitor(location.timeZone);
+  const [lit, setLit] = useState([]);
+  const nextId = useRef(0);
+
+  const lightLantern = () => {
+    const id = nextId.current++;
+    const lantern = {
+      id,
+      left: 46 + Math.random() * 7,
+      drift: (Math.random() - 0.5) * 26,
+      scale: 0.9 + Math.random() * 0.4,
+    };
+    setLit((all) => [...all.slice(1 - MOST), lantern]);
+  };
+  const removeLantern = useCallback((id) => setLit((all) => all.filter((one) => one.id !== id)), []);
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="deep twilight relative overflow-hidden">
+    <section id="contact" aria-labelledby="contact-title" className="deep twilight relative overflow-clip">
       <StarSky className="star-sky absolute inset-x-0 top-0 h-[78%] w-full" />
-      <Lanterns className="absolute inset-0" />
       <Skyline className="skyline absolute inset-x-0 bottom-0" />
+      <Lanterns lit={lit} onGone={removeLantern} className="absolute inset-0" />
       <div aria-hidden="true" className="battlement absolute inset-x-0 top-0" />
 
       <div className="shell relative pt-[clamp(5rem,9vw,7.5rem)]">
@@ -122,7 +125,7 @@ export default function Contact() {
           {channels.map((channel, index) => (
             <li key={channel.icon}>
               <Reveal delay={index * 0.1} className="h-full">
-                <Channel {...channel} />
+                <ChannelCard {...channel} />
               </Reveal>
             </li>
           ))}
@@ -134,10 +137,20 @@ export default function Contact() {
           </Reveal>
         )}
 
-        <p className="mt-8 text-muted">
-          It’s <span className="font-semibold tabular-nums text-ink">{time}</span> in {location.city},{' '}
-          {minutes === 0 ? 'the same time as yours' : describeOffset(minutes)}.
-        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <p className="text-muted">
+            It’s <span className="font-semibold tabular-nums text-ink">{time}</span> in {location.city},{' '}
+            {minutes === 0 ? 'the same time as yours' : describeOffset(minutes)}.
+          </p>
+          <button
+            type="button"
+            onClick={lightLantern}
+            className="lantern-button group inline-flex min-h-12 items-center gap-2.5 rounded-full py-2 pl-3.5 pr-5 font-semibold"
+          >
+            <Lantern className="w-5 transition-transform duration-300 group-hover:-translate-y-1" />
+            Light a lantern
+          </button>
+        </div>
       </div>
     </section>
   );
