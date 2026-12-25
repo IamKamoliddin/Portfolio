@@ -8,6 +8,7 @@ import Skills from './sections/Skills.jsx';
 import Projects from './sections/Projects.jsx';
 import Journey from './sections/Journey.jsx';
 import Education from './sections/Education.jsx';
+import Certificates from './sections/Certificates.jsx';
 import Contact from './sections/Contact.jsx';
 import { useTheme } from './hooks/useTheme.js';
 import { scrollToSection } from './lib/scrollToSection.js';
@@ -62,6 +63,7 @@ export default function App() {
           />
           <Journey />
           <Education />
+          <Certificates />
           <Contact />
         </main>
 

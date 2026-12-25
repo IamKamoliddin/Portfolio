@@ -1,12 +1,15 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * Opens a native <dialog> as a modal for as long as the component is mounted.
- * The browser supplies the focus trap, inert background and focus return.
+ * The browser supplies the focus trap and inert background. Focus return is
+ * done here, because React removes the dialog before the browser can do it.
  * Spread the returned props onto the <dialog>.
  */
 export function useDialog(onClose) {
   const ref = useRef(null);
+  // Read while rendering, before anything in the dialog takes the focus.
+  const [opener] = useState(() => document.activeElement);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -19,8 +22,9 @@ export function useDialog(onClose) {
       document.body.style.overflow = overflow;
       document.body.style.paddingRight = paddingRight;
       dialog.close();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
     };
-  }, []);
+  }, [opener]);
 
   return {
     ref,

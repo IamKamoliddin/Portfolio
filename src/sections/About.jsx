@@ -1,45 +1,71 @@
+import { BookOpen, Compass, GraduationCap, Plane } from 'lucide-react';
+import Globe from '../components/Globe.jsx';
 import Reveal from '../components/Reveal.jsx';
 import ScrollLitText from '../components/ScrollLitText.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
+import StarMark from '../components/StarMark.jsx';
+import StarSky from '../components/StarSky.jsx';
 import Tilt from '../components/Tilt.jsx';
+import { useLocalTime } from '../hooks/useLocalTime.js';
 import { personalInfo } from '../data/personalInfo.js';
 
-/** Personal facts printed the way a notebook prints a small DataFrame. */
-function ProfileCell() {
-  const { about, firstName } = personalInfo;
+const icons = { study: GraduationCap, interests: Compass, learning: BookOpen, travel: Plane };
+
+function Home() {
+  const { location } = personalInfo;
+  const time = useLocalTime(location.timeZone);
   return (
-    <figure className="card tilt-light overflow-hidden shadow-card font-mono text-[0.875rem] leading-6">
-      <div className="border-b border-line bg-surface-2 px-5 py-3.5" aria-hidden="true">
-        <span className="text-accent">profile</span>.loc[
-        <span className="text-muted">"{firstName.toLowerCase()}"</span>]
-      </div>
-      <dl className="px-5 py-2">
-        {about.facts.map(({ field, value }) => (
-          <div
-            key={field}
-            className="grid grid-cols-[6.5rem_1fr] gap-4 border-b border-line py-3 last:border-b-0"
-          >
-            <dt className="text-muted">{field}</dt>
-            <dd className="min-w-0">{value}</dd>
-          </div>
-        ))}
-      </dl>
+    <figure className="deep lapis relative overflow-hidden rounded-card border border-line shadow-card">
+      <StarSky className="absolute inset-0 size-full" />
+      <Globe
+        latitude={location.latitude}
+        longitude={location.longitude}
+        label={location.city}
+        className="relative mx-auto mt-3 aspect-square w-[min(100%,30rem)]"
+      />
+      <figcaption className="relative flex flex-wrap items-baseline justify-between gap-x-6 px-6 pb-5 pt-3">
+        <span className="font-semibold">
+          {location.city}, {location.country}
+        </span>
+        <span className="tabular-nums text-muted">{time} local time</span>
+      </figcaption>
     </figure>
   );
 }
 
+const tones = ['lapis', 'plum', 'rose', 'indigo'];
+
+function Fact({ icon, field, value, tone }) {
+  const Icon = icons[icon];
+  return (
+    <Tilt max={8} className="h-full">
+      <div className={`fact tone-${tone} tilt-light group flex h-full items-center gap-4 p-5`}>
+        <span className="relative grid size-[4.25rem] shrink-0 place-items-center">
+          <StarMark className="absolute inset-0 size-full text-gold transition-transform duration-700 ease-out-soft group-hover:rotate-[135deg]" />
+          {Icon && <Icon className="relative size-7 text-[#241900]" aria-hidden="true" />}
+        </span>
+        <div className="min-w-0">
+          <p className="text-[0.9375rem] text-muted">{field}</p>
+          <p className="font-semibold leading-snug">{value}</p>
+        </div>
+      </div>
+    </Tilt>
+  );
+}
+
 export default function About() {
-  const [lead, ...rest] = personalInfo.about.paragraphs;
+  const { facts, paragraphs } = personalInfo.about;
+  const [lead, ...rest] = paragraphs;
 
   return (
-    <section id="about" aria-labelledby="about-title" className="border-t border-line">
+    <section id="about" aria-labelledby="about-title" className="girih girih-right">
       <div className="shell section-space">
-        <SectionHeading id="about-title" title="A little about me." />
-        <div className="mt-10 grid items-start gap-x-16 gap-y-10 lg:mt-14 lg:grid-cols-[1.25fr_1fr]">
+        <div className="fold-grid grid items-center gap-x-10 gap-y-10 md:grid-cols-[1.15fr_1fr] lg:gap-x-16">
           <div className="max-w-[62ch]">
+            <SectionHeading id="about-title" title="A little about me." accent="me" />
             <ScrollLitText
               text={lead}
-              className="text-[clamp(1.375rem,2.9vw,1.9375rem)] font-medium leading-[1.38] tracking-[-0.01em]"
+              className="mt-8 text-[clamp(1.25rem,2.3vw,1.625rem)] font-medium leading-[1.42] tracking-[-0.01em]"
             />
             {rest.map((paragraph) => (
               <p key={paragraph} className="mt-5 text-muted">
@@ -48,11 +74,18 @@ export default function About() {
             ))}
           </div>
           <Reveal delay={0.1}>
-            <Tilt max={7}>
-              <ProfileCell />
-            </Tilt>
+            <Home />
           </Reveal>
         </div>
+        <ul className="fold-grid mt-10 grid gap-4 sm:grid-cols-2 lg:mt-14 xl:grid-cols-4">
+          {facts.map((fact, index) => (
+            <li key={fact.field}>
+              <Reveal delay={index * 0.07} className="h-full">
+                <Fact {...fact} tone={tones[index % tones.length]} />
+              </Reveal>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

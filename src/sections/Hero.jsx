@@ -2,7 +2,12 @@ import * as m from 'framer-motion/m';
 import { ArrowDown, Download, MapPin } from 'lucide-react';
 import Button from '../components/Button.jsx';
 import HeroStage from '../components/HeroStage.jsx';
-import SocialLink from '../components/SocialLink.jsx';
+import SkillRibbon from '../components/SkillRibbon.jsx';
+import StarMark from '../components/StarMark.jsx';
+import StarSky from '../components/StarSky.jsx';
+import TechIcon from '../components/TechIcon.jsx';
+import SkyButton from '../components/SkyButton.jsx';
+import { useSky } from '../hooks/useSky.js';
 import { useLocalTime } from '../hooks/useLocalTime.js';
 import { personalInfo } from '../data/personalInfo.js';
 
@@ -13,10 +18,27 @@ const rise = (delay) => ({
   transition: { duration: 0.6, delay, ease },
 });
 
-/** Letters tip up into place one after another. */
-function NameLine({ children, delay }) {
+/** Square icon link. Hidden until its URL has been provided. */
+function ProfileLink({ icon, label, href }) {
+  if (!href) return null;
   return (
-    <span className="block whitespace-nowrap [perspective:900px]">
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={label}
+      className="hero-link grid size-12 place-items-center rounded-[4px]"
+    >
+      <TechIcon name={icon} className="size-5" />
+      <span className="sr-only">{label} (opens in a new tab)</span>
+    </a>
+  );
+}
+
+/** Letters tip up into place one after another. */
+function NameLine({ children, delay, className = '' }) {
+  return (
+    <span className={`block whitespace-nowrap [perspective:900px] ${className}`}>
       {[...children].map((letter, index) => (
         <m.span
           key={index}
@@ -38,74 +60,87 @@ function LocalTime({ timeZone }) {
 
 export default function Hero() {
   const { name, role, firstName, lastName, hero, location, availability, links, cvUrl } = personalInfo;
+  const sky = useSky(location);
 
   return (
-    <section id="home" aria-labelledby="hero-title" className="relative scroll-mt-20 overflow-hidden">
-      <div className="shell pointer-events-none relative z-10 flex flex-col justify-center pt-10 lg:min-h-[min(46rem,calc(100dvh-4rem))] lg:py-14">
-        <div className="pointer-events-auto min-w-0 lg:max-w-[40rem]">
-          <m.p {...rise(0.35)} className="text-lg font-medium text-accent">
-            {role}
-          </m.p>
-
-          <h1
-            id="hero-title"
-            aria-label={name}
-            className="mt-3 text-[clamp(2.25rem,10.6vw,4.875rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.035em] [font-stretch:120%] lg:text-[clamp(3.5rem,6vw,4.875rem)]"
-          >
-            <NameLine delay={0.05}>{firstName}</NameLine>
-            <NameLine delay={0.3}>{lastName}</NameLine>
-          </h1>
-
-          <m.p
-            {...rise(0.5)}
-            className="mt-6 max-w-[24ch] text-[clamp(1.375rem,3.2vw,1.875rem)] font-medium leading-[1.25] tracking-[-0.01em] text-balance"
-          >
-            {hero.headline}
-          </m.p>
-          <m.p {...rise(0.58)} className="mt-4 max-w-[52ch] text-muted">
-            {hero.description}
-          </m.p>
-
-          <m.div {...rise(0.66)} className="mt-8 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
-            <Button href="#projects">
-              Explore My Work
-              <ArrowDown
-                className="size-4 transition-transform group-hover/button:translate-y-0.5"
-                aria-hidden="true"
-              />
-            </Button>
-            <Button variant="secondary" href="#contact">
-              Contact Me
-            </Button>
-            {cvUrl && (
-              <Button variant="secondary" href={cvUrl} download>
-                <Download className="size-4" aria-hidden="true" />
-                Download CV
-              </Button>
-            )}
-          </m.div>
-
-          <m.div {...rise(0.74)} className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-1">
-            <SocialLink icon="github" label="GitHub" href={links.github} />
-            <SocialLink icon="linkedin" label="LinkedIn" href={links.linkedin} />
-          </m.div>
-
-          <m.div {...rise(0.82)} className="mt-4 flex flex-col gap-1.5 text-[0.9375rem]">
-            {availability.show && (
-              <p className="flex items-center gap-2.5 font-medium">
-                <span className="mx-1 size-2 rounded-full bg-accent" aria-hidden="true" />
-                {availability.label}
+    <section id="home" aria-labelledby="hero-title" className="relative scroll-mt-20 overflow-clip pb-20">
+      <div className="dusk girih girih-left relative" data-sky={sky.phase}>
+        <StarSky className="hero-stars pointer-events-none absolute inset-0 size-full" />
+        <div className="shell pointer-events-none relative z-10 flex flex-col justify-center hero-copy">
+          <div className="hero-text pointer-events-auto min-w-0">
+            <m.div {...rise(0.35)} className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <p className="flex items-center gap-2 text-lg font-medium text-accent">
+                <StarMark className="size-4 text-gold" />
+                {role}
               </p>
-            )}
-            <p className="flex flex-wrap items-center gap-x-2.5 text-muted">
-              <MapPin className="size-4" aria-hidden="true" />
-              {location.city}, {location.country}
-              <LocalTime timeZone={location.timeZone} />
-            </p>
-          </m.div>
+              {availability.show && (
+                <p className="hero-badge inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium">
+                  <span className="hero-pulse size-2 rounded-full" aria-hidden="true" />
+                  {availability.label}
+                </p>
+              )}
+            </m.div>
+
+            <h1
+              id="hero-title"
+              aria-label={name}
+              className="hero-name raised mt-3 font-extrabold uppercase leading-[0.98] tracking-[-0.035em] [font-stretch:120%]"
+            >
+              <NameLine delay={0.05}>{firstName}</NameLine>
+              <NameLine delay={0.3} className="raised-gold">
+                {lastName}
+              </NameLine>
+            </h1>
+
+            <m.p
+              {...rise(0.5)}
+              className="hero-headline mt-5 max-w-[24ch] text-[clamp(1.375rem,3.2vw,1.875rem)] font-medium leading-[1.25] tracking-[-0.01em] text-balance"
+            >
+              {hero.headline}
+            </m.p>
+            <m.p {...rise(0.58)} className="hero-description mt-4 max-w-[52ch] text-muted">
+              {hero.description}
+            </m.p>
+
+            <m.div {...rise(0.66)} className="hero-actions mt-7 flex flex-col gap-3 xs:flex-row xs:flex-wrap">
+              <Button href="#projects">
+                Explore My Work
+                <ArrowDown
+                  className="size-4 transition-transform group-hover/button:translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </Button>
+              <Button variant="secondary" href="#contact">
+                Contact Me
+              </Button>
+              {cvUrl && (
+                <Button variant="secondary" href={cvUrl} download>
+                  <Download className="size-4" aria-hidden="true" />
+                  Download CV
+                </Button>
+              )}
+              <div className="flex gap-3">
+                <ProfileLink icon="github" label="GitHub" href={links.github} />
+                <ProfileLink icon="linkedin" label="LinkedIn" href={links.linkedin} />
+              </div>
+            </m.div>
+
+            <m.div
+              {...rise(0.76)}
+              className="hero-status mt-5 flex flex-wrap items-center gap-x-5 text-[0.9375rem]"
+            >
+              <p className="flex items-center gap-2 text-muted">
+                <MapPin className="size-4 text-accent" aria-hidden="true" />
+                {location.city}, {location.country}
+                <LocalTime timeZone={location.timeZone} />
+              </p>
+              <SkyButton sky={sky} />
+            </m.div>
+          </div>
         </div>
+        <HeroStage sky={sky.phase} />
       </div>
-      <HeroStage />
+      <SkillRibbon />
     </section>
   );
 }

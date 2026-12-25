@@ -2,6 +2,12 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { personalInfo } from './src/data/personalInfo.js';
+import { certificatesFolder } from './scripts/certificates-plugin.js';
+import vercel from './vercel.json' with { type: 'json' };
+
+// `npm run preview` answers with the same security headers as Vercel, so a rule
+// that would break the page shows up before it is published.
+const securityHeaders = Object.fromEntries(vercel.headers[0].headers.map(({ key, value }) => [key, value]));
 
 const escapeHtml = (value) =>
   String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -45,15 +51,13 @@ function seoFromPersonalInfo() {
   return {
     name: 'seo-from-personal-info',
     transformIndexHtml: (html) =>
-      html.replace(
-        '<!--seo-->',
-        () =>
-          [
-            `<title>${escapeHtml(title)}</title>`,
-            ...metas,
-            ...(origin ? [`<link rel="canonical" href="${origin}/" />`] : []),
-            `<script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>`,
-          ].join('\n    '),
+      html.replace('<!--seo-->', () =>
+        [
+          `<title>${escapeHtml(title)}</title>`,
+          ...metas,
+          ...(origin ? [`<link rel="canonical" href="${origin}/" />`] : []),
+          `<script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>`,
+        ].join('\n    '),
       ),
   };
 }
@@ -61,5 +65,6 @@ function seoFromPersonalInfo() {
 export default defineConfig({
   // three.js is one large file, but it loads separately after the page is up.
   build: { chunkSizeWarningLimit: 650 },
-  plugins: [react(), tailwindcss(), seoFromPersonalInfo()],
+  preview: { headers: securityHeaders },
+  plugins: [react(), tailwindcss(), seoFromPersonalInfo(), certificatesFolder()],
 });

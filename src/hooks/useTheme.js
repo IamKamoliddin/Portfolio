@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 const STORAGE_KEY = 'theme';
-const THEME_COLORS = { dark: '#16181a', light: '#f6f6f3' };
+const THEME_COLORS = { dark: '#0c1232', light: '#f4f7ff' };
 
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;

@@ -1,21 +1,25 @@
 /**
- * Projects, in display order. The first one gets the wide card.
+ * Projects, in display order.
  *
+ * - tone: color behind the picture, 'lapis' | 'plum' | 'rose' | 'indigo'.
  * - githubUrl / liveUrl: full URL, or null to hide the button.
  * - image: path in public/, e.g. '/images/projects/electromart.png'. While it
- *   is null, the drawn `preview` ('sales' | 'portfolio' | 'platform') is used.
+ *   is null, the drawn `preview` ('sales' | 'platform') is used.
+ * - shots: optional pictures of a site in a browser and on a phone, per theme.
  * - screenshots: [{ src: '/images/projects/one.png', alt: 'What it shows' }]
  * - status: optional label, e.g. 'Concept'.
+ * - details.featuresTitle: optional heading for the list, 'Key features' if left out.
  * - Empty fields in `details` are left out of the details view.
  */
 export const projects = [
   {
     id: 'electromart',
+    tone: 'lapis',
     title: 'ElectroMart — Sales Analytics',
     category: 'Data Analytics',
-    status: null,
+    status: 'In progress',
     description:
-      'A practical sales analytics project focused on understanding business performance, revenue, profitability, customer behaviour, and regional sales performance.',
+      'A sales analytics project I’m building step by step, from the database up. It will cover revenue, profitability, customer behaviour, and regional sales performance.',
     technologies: ['Python', 'MySQL', 'Excel', 'Pandas', 'Matplotlib'],
     image: null,
     preview: 'sales',
@@ -23,11 +27,12 @@ export const projects = [
     liveUrl: null,
     details: {
       overview:
-        'ElectroMart is a sales analytics project. It looks at one business from several angles, from overall revenue down to individual regions.',
+        'ElectroMart is a sales analytics project in progress. I’ve started with the MySQL database, and the analysis comes next.',
       problem:
         'Sales records on their own don’t explain how a business is doing. Revenue, profit, customers and regions each tell part of the story, and they need to be read together.',
       solution:
-        'An analysis that works through the sales data by theme, using MySQL and Excel alongside Python, with Pandas for preparation and Matplotlib for charts.',
+        'The plan is to work through the sales data by theme, using MySQL and Excel alongside Python, with Pandas for preparation and Matplotlib for charts.',
+      featuresTitle: 'What it will cover',
       features: [
         'Business performance and revenue analysis',
         'Profitability analysis',
@@ -40,6 +45,7 @@ export const projects = [
   },
   {
     id: 'lumina',
+    tone: 'plum',
     title: 'Lumina — Student Productivity App',
     category: 'Full-Stack Web Development',
     status: null,
@@ -70,6 +76,7 @@ export const projects = [
   },
   {
     id: 'portfolio',
+    tone: 'rose',
     title: 'Personal Portfolio',
     category: 'Web Development',
     status: 'This website',
@@ -77,7 +84,17 @@ export const projects = [
       'A modern personal portfolio designed to present my background, technical skills, projects, and professional journey.',
     technologies: ['React', 'JavaScript', 'Tailwind CSS', 'Three.js'],
     image: null,
-    preview: 'portfolio',
+    preview: null,
+    shots: {
+      light: {
+        wide: '/images/projects/portfolio-light.webp',
+        phone: '/images/projects/portfolio-phone-light.webp',
+      },
+      dark: {
+        wide: '/images/projects/portfolio-dark.webp',
+        phone: '/images/projects/portfolio-phone-dark.webp',
+      },
+    },
     githubUrl: null,
     liveUrl: null,
     details: {
@@ -101,6 +118,7 @@ export const projects = [
   },
   {
     id: 'ai-analytics-platform',
+    tone: 'indigo',
     title: 'AI-Powered Data Analytics Platform',
     category: 'Startup / Data Analytics',
     status: 'Concept',
@@ -116,8 +134,7 @@ export const projects = [
         'A startup idea I am exploring: a platform that takes a raw dataset and helps people reach useful business insights. It is a concept, not a released product.',
       problem:
         'Many people have data they could learn from, but not the technical background that analysis usually requires.',
-      solution:
-        'Use AI to simplify the steps between a raw dataset and an insight someone can act on.',
+      solution: 'Use AI to simplify the steps between a raw dataset and an insight someone can act on.',
       features: [
         'Planned: start from a raw dataset',
         'Planned: AI-assisted analysis',

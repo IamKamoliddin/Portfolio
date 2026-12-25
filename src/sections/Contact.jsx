@@ -1,15 +1,27 @@
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
 import ContactForm from '../components/ContactForm.jsx';
+import Lanterns from '../components/Lanterns.jsx';
 import Reveal from '../components/Reveal.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
+import Skyline from '../components/Skyline.jsx';
+import StarMark from '../components/StarMark.jsx';
+import StarSky from '../components/StarSky.jsx';
 import TechIcon from '../components/TechIcon.jsx';
-import TileField from '../components/TileField.jsx';
+import Tilt from '../components/Tilt.jsx';
+import { useLocalTime } from '../hooks/useLocalTime.js';
 import { contactEndpoint } from '../lib/contactForm.js';
 import { describeOffset, minutesAheadOfVisitor } from '../lib/tashkentTime.js';
 import { personalInfo } from '../data/personalInfo.js';
 
-const { contact, links, location } = personalInfo;
+const { contact, links, location, name } = personalInfo;
+
+const lastPart = (url) => url.replace(/\/+$/, '').split('/').pop();
+const channels = [
+  { icon: 'github', label: 'GitHub', href: links.github, handle: (url) => lastPart(url) },
+  { icon: 'linkedin', label: 'LinkedIn', href: links.linkedin, handle: () => name },
+  { icon: 'telegram', label: 'Telegram', href: links.telegram, handle: (url) => `@${lastPart(url)}` },
+].filter(({ href }) => href);
 
 function CopyEmail() {
   const [copied, setCopied] = useState(false);
@@ -29,106 +41,103 @@ function CopyEmail() {
     }
   };
 
+  const Icon = copied ? Check : Copy;
   return (
     <button
       type="button"
       onClick={copy}
-      aria-label={copied ? 'Email copied' : 'Copy email address'}
-      className="grid size-11 shrink-0 place-items-center rounded-[4px] text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+      className="inline-flex min-h-14 items-center justify-center gap-2.5 rounded-[6px] border border-line-strong bg-surface px-5 font-semibold transition-colors hover:border-ink hover:bg-surface-2"
     >
-      {copied ? <Check className="size-5 text-accent" /> : <Copy className="size-5" />}
+      <Icon className="size-5" aria-hidden="true" />
+      <span aria-live="polite">{copied ? 'Copied' : 'Copy email'}</span>
     </button>
   );
 }
 
-function Channel({ icon, label, href, text, children }) {
+/** A glazed tile with the brand's mark set in an eight-point star. */
+function Channel({ icon, label, href, handle }) {
   return (
-    <li className="flex min-h-[4.5rem] items-center gap-4 border-t sm:gap-5 sm:text-lg border-line last:border-b">
-      <span className="text-muted">{icon}</span>
-      {href ? (
-        <a
-          href={href}
-          className="group flex min-h-11 min-w-0 flex-1 items-center gap-2 font-medium transition-colors hover:text-accent"
-          {...(href.startsWith('http') && { target: '_blank', rel: 'noopener noreferrer' })}
-        >
-          <span className="min-w-0 wrap-anywhere">
-            {/* Long addresses may only break before the @. */}
-            {text
-              ? text.split('@').map((part, index) => (
-                  <Fragment key={part}>
-                    {index > 0 && (
-                      <>
-                        <wbr />@
-                      </>
-                    )}
-                    {part}
-                  </Fragment>
-                ))
-              : label}
+    <Tilt max={9} className="h-full">
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="channel tilt-light group flex h-full items-center gap-4 rounded-card border border-line bg-surface p-4 sm:flex-col sm:items-start sm:gap-6 sm:p-6"
+      >
+        <span className="relative grid size-14 shrink-0 place-items-center sm:size-[4.5rem]">
+          <StarMark className="absolute inset-0 size-full text-gold transition-transform duration-700 ease-out-soft group-hover:rotate-[135deg]" />
+          <span className="relative text-[#241900]">
+            <TechIcon name={icon} className="size-5 sm:size-7" />
           </span>
-          {href.startsWith('http') && (
-            <>
-              <span className="sr-only">(opens in a new tab)</span>
-              <ArrowUpRight
-                className="ml-auto size-5 shrink-0 text-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </>
-          )}
-        </a>
-      ) : (
-        <span className="flex flex-1 justify-between gap-4">
-          <span className="font-medium">{label}</span>
-          <span className="text-muted">Coming soon</span>
         </span>
-      )}
-      {children}
-    </li>
+        <span className="min-w-0 flex-1">
+          <span className="display block text-xl sm:text-2xl">{label}</span>
+          <span className="block truncate text-muted">{handle(href)}</span>
+          <span className="sr-only">(opens in a new tab)</span>
+        </span>
+        <ArrowUpRight
+          className="size-6 shrink-0 text-muted transition-[translate,color] duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-accent sm:absolute sm:right-5 sm:top-5"
+          aria-hidden="true"
+        />
+      </a>
+    </Tilt>
   );
 }
 
 export default function Contact() {
-  const offset = describeOffset(minutesAheadOfVisitor(location.timeZone));
+  const time = useLocalTime(location.timeZone);
+  const minutes = minutesAheadOfVisitor(location.timeZone);
 
   return (
-    <section id="contact" aria-labelledby="contact-title" className="deep relative overflow-hidden">
-      <div aria-hidden="true" className="tile-band absolute inset-x-0 bottom-0 h-40">
-        <TileField />
-      </div>
-      <div className="shell section-space relative grid gap-x-16 gap-y-12 lg:grid-cols-[1fr_1.1fr]">
-        <div className={contactEndpoint ? '' : 'contents'}>
-          <SectionHeading id="contact-title" title={contact.headline} large>
-            {contact.intro}
-          </SectionHeading>
-          <Reveal>
-            <ul className={contactEndpoint ? 'mt-9' : 'lg:mt-2'}>
-              <Channel
-                icon={<Mail className="size-5" aria-hidden="true" />}
-                label="Email"
-                text={links.email}
-                href={links.email && `mailto:${links.email}`}
-              >
-                {links.email && <CopyEmail />}
-              </Channel>
-              {['github', 'linkedin', 'telegram'].map((key) => (
-                <Channel
-                  key={key}
-                  icon={<TechIcon name={key} />}
-                  label={{ github: 'GitHub', linkedin: 'LinkedIn', telegram: 'Telegram' }[key]}
-                  href={links[key]}
-                />
-              ))}
-            </ul>
-            <p className="mt-5 text-[0.9375rem] text-muted">
-              {location.city} is {offset}.
-            </p>
+    <section id="contact" aria-labelledby="contact-title" className="deep twilight relative overflow-hidden">
+      <StarSky className="star-sky absolute inset-x-0 top-0 h-[78%] w-full" />
+      <Lanterns className="absolute inset-0" />
+      <Skyline className="skyline absolute inset-x-0 bottom-0" />
+      <div aria-hidden="true" className="battlement absolute inset-x-0 top-0" />
+
+      <div className="shell relative pt-[clamp(5rem,9vw,7.5rem)]">
+        <SectionHeading
+          id="contact-title"
+          title={contact.headline}
+          accent={contact.headline.split(' ').at(-1)}
+          large
+        >
+          {contact.intro}
+        </SectionHeading>
+
+        {links.email && (
+          <Reveal className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap" tip={0}>
+            <a
+              href={`mailto:${links.email}`}
+              className="button-3d inline-flex min-h-14 min-w-0 items-center justify-center gap-3 rounded-[6px] bg-accent px-4 font-semibold text-on-accent transition-[translate,box-shadow] duration-200 xs:text-lg sm:px-7"
+            >
+              <Mail className="size-5 shrink-0" aria-hidden="true" />
+              <span className="min-w-0 wrap-anywhere">{links.email}</span>
+            </a>
+            <CopyEmail />
           </Reveal>
-        </div>
+        )}
+
+        <ul className="fold-grid mt-8 grid gap-3 sm:grid-cols-3 sm:gap-5">
+          {channels.map((channel, index) => (
+            <li key={channel.icon}>
+              <Reveal delay={index * 0.1} className="h-full">
+                <Channel {...channel} />
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+
         {contactEndpoint && (
-          <Reveal delay={0.08}>
+          <Reveal className="mt-8 max-w-3xl">
             <ContactForm />
           </Reveal>
         )}
+
+        <p className="mt-8 text-muted">
+          It’s <span className="font-semibold tabular-nums text-ink">{time}</span> in {location.city},{' '}
+          {minutes === 0 ? 'the same time as yours' : describeOffset(minutes)}.
+        </p>
       </div>
     </section>
   );

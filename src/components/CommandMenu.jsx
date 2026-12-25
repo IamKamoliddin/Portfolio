@@ -15,7 +15,11 @@ export default function CommandMenu({ theme, onToggleTheme, onOpenProject, onClo
   const commands = useMemo(() => {
     const { links, cvUrl } = personalInfo;
     return [
-      ...navigation.map(({ id, label }) => ({ label: `Go to ${label}`, Icon: Hash, run: () => scrollToSection(id) })),
+      ...navigation.map(({ id, label }) => ({
+        label: `Go to ${label}`,
+        Icon: Hash,
+        run: () => scrollToSection(id),
+      })),
       ...projects.map((project) => ({
         label: `Open ${project.title}`,
         Icon: FolderOpen,
@@ -27,9 +31,17 @@ export default function CommandMenu({ theme, onToggleTheme, onOpenProject, onClo
         run: onToggleTheme,
       },
       ...(links.email
-        ? [{ label: 'Copy email address', Icon: Copy, run: () => navigator.clipboard?.writeText(links.email).catch(() => {}) }]
+        ? [
+            {
+              label: 'Copy email address',
+              Icon: Copy,
+              run: () => navigator.clipboard?.writeText(links.email).catch(() => {}),
+            },
+          ]
         : []),
-      ...(cvUrl ? [{ label: 'Open CV', Icon: FileText, run: () => window.open(cvUrl, '_blank', 'noopener') }] : []),
+      ...(cvUrl
+        ? [{ label: 'Open CV', Icon: FileText, run: () => window.open(cvUrl, '_blank', 'noopener') }]
+        : []),
     ];
   }, [theme, onToggleTheme, onOpenProject]);
 
@@ -60,7 +72,7 @@ export default function CommandMenu({ theme, onToggleTheme, onOpenProject, onClo
     <m.dialog
       {...dialogProps}
       aria-label="Command menu"
-      className="fixed inset-0 m-0 flex h-dvh max-h-none w-full max-w-none items-start justify-center bg-black/65 px-4 pt-[12dvh] text-ink backdrop:bg-transparent"
+      className="window fixed inset-0 m-0 flex h-dvh max-h-none w-full max-w-none items-start justify-center bg-black/65 px-4 pt-[min(12dvh,6rem)] text-ink backdrop:bg-transparent"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -87,7 +99,12 @@ export default function CommandMenu({ theme, onToggleTheme, onOpenProject, onClo
             className="h-14 w-full bg-transparent text-base outline-none placeholder:text-muted"
           />
         </label>
-        <ul id="command-list" role="listbox" aria-label="Commands" className="max-h-[min(24rem,56dvh)] overflow-y-auto p-2">
+        <ul
+          id="command-list"
+          role="listbox"
+          aria-label="Commands"
+          className="max-h-[min(24rem,56dvh)] overflow-y-auto p-2"
+        >
           {results.map(({ label, Icon, run: action }, index) => (
             <li
               key={label}
@@ -100,12 +117,16 @@ export default function CommandMenu({ theme, onToggleTheme, onOpenProject, onClo
             >
               <Icon className="size-[1.125rem] shrink-0 text-muted" aria-hidden="true" />
               <span className="min-w-0 truncate">{label}</span>
-              {index === selected && <CornerDownLeft className="ml-auto size-4 shrink-0 text-muted" aria-hidden="true" />}
+              {index === selected && (
+                <CornerDownLeft className="ml-auto size-4 shrink-0 text-muted" aria-hidden="true" />
+              )}
             </li>
           ))}
         </ul>
         <p role="status" className={results.length ? 'sr-only' : 'px-5 pb-5 text-muted'}>
-          {results.length ? `${results.length} results` : 'Nothing matches that. Try “projects” or “contact”.'}
+          {results.length
+            ? `${results.length} results`
+            : 'Nothing matches that. Try “projects” or “contact”.'}
         </p>
       </div>
     </m.dialog>

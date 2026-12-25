@@ -26,13 +26,13 @@ function List({ items }) {
 /** Case-study dialog for one project. Sections without content are left out. */
 export default function ProjectDetails({ project, onClose }) {
   const dialogProps = useDialog(onClose);
-  const { overview, problem, solution, features, lessons } = project.details;
+  const { overview, problem, solution, features, featuresTitle, lessons } = project.details;
 
   return (
     <m.dialog
       {...dialogProps}
       aria-labelledby="project-details-title"
-      className="fixed inset-0 m-0 flex h-dvh max-h-none w-full max-w-none items-end justify-center bg-black/65 text-ink backdrop:bg-transparent sm:items-center sm:p-6"
+      className="window fixed inset-0 m-0 flex h-dvh max-h-none w-full max-w-none items-end justify-center bg-black/65 text-ink backdrop:bg-transparent sm:items-center sm:p-6"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -45,7 +45,7 @@ export default function ProjectDetails({ project, onClose }) {
         exit={{ y: 24 }}
         transition={{ duration: 0.32, ease: [0.2, 0.7, 0.2, 1] }}
       >
-        <header className="flex items-start justify-between gap-4 border-b border-line p-5 sm:px-8 sm:py-6">
+        <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-[clamp(0.75rem,2.5dvh,1.5rem)] sm:px-8">
           <div>
             <ProjectMeta project={project} />
             <h2 id="project-details-title" className="display mt-2 text-[clamp(1.375rem,3.4vw,1.875rem)]">
@@ -62,10 +62,18 @@ export default function ProjectDetails({ project, onClose }) {
           </button>
         </header>
 
-        <div className="overflow-y-auto overscroll-contain px-5 pb-6 sm:px-8" tabIndex={0} role="group" aria-label="Project details">
+        <div
+          className="overflow-y-auto overscroll-contain px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8"
+          tabIndex={0}
+          role="group"
+          aria-label="Project details"
+        >
           <figure className="py-6">
-            <ProjectPreview project={project} className="aspect-[400/236] w-full rounded-[4px] sm:aspect-[2/1]" />
-            {!project.image && (
+            <ProjectPreview
+              project={project}
+              className="aspect-[400/236] w-full rounded-[4px] sm:aspect-[2/1]"
+            />
+            {project.preview && (
               <figcaption className="mt-2 text-sm text-muted">Illustration, not project data.</figcaption>
             )}
           </figure>
@@ -74,7 +82,7 @@ export default function ProjectDetails({ project, onClose }) {
           {solution && <Block title="Solution">{solution}</Block>}
           <Block title="Technologies">{project.technologies.join(', ')}</Block>
           {features?.length > 0 && (
-            <Block title="Key features">
+            <Block title={featuresTitle ?? 'Key features'}>
               <List items={features} />
             </Block>
           )}
@@ -82,7 +90,13 @@ export default function ProjectDetails({ project, onClose }) {
             <Block title="Screenshots">
               <div className="grid gap-4">
                 {project.screenshots.map(({ src, alt }) => (
-                  <img key={src} src={src} alt={alt} loading="lazy" className="w-full rounded-[4px] border border-line" />
+                  <img
+                    key={src}
+                    src={src}
+                    alt={alt}
+                    loading="lazy"
+                    className="w-full rounded-[4px] border border-line"
+                  />
                 ))}
               </div>
             </Block>

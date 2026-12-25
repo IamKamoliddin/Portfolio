@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import Portrait from './Portrait.jsx';
 import { personalInfo } from '../data/personalInfo.js';
+import { skillCategories } from '../data/skills.js';
+import { brandPaths } from '../lib/brandPaths.js';
+
+// Tools that float around the portal in 3D.
+const skills = skillCategories.flatMap((category) => category.skills);
+const tokens = ['python', 'react', 'javascript', 'pandas', 'jupyter'].flatMap((icon) => {
+  const skill = skills.find((item) => item.icon === icon);
+  return skill && brandPaths[icon] ? [{ path: brandPaths[icon], color: skill.color }] : [];
+});
 
 function supportsWebGL() {
   const context = document.createElement('canvas').getContext('webgl2');
@@ -12,33 +21,45 @@ function supportsWebGL() {
  * Hosts the 3D portal. three.js is loaded after the page is up, so it never
  * delays the text; devices without WebGL get the flat portrait instead.
  */
-export default function HeroStage() {
+export default function HeroStage({ sky }) {
   const hostRef = useRef(null);
+  const sceneRef = useRef(null);
+  const skyRef = useRef(sky);
   const [state, setState] = useState('loading');
-  const { src, alt } = personalInfo.portrait;
+  const { src, cutout, alt } = personalInfo.portrait;
 
   useEffect(() => {
     if (!supportsWebGL()) {
       setState('flat');
       return undefined;
     }
-    let dispose;
     let cancelled = false;
     import('../three/heroScene.js')
       .then(({ createHeroScene }) => {
         if (cancelled) return;
-        dispose = createHeroScene(hostRef.current, { portraitSrc: src, onReady: () => setState('ready') });
+        sceneRef.current = createHeroScene(hostRef.current, {
+          portraitSrc: cutout ?? src,
+          tokens,
+          phase: skyRef.current,
+          onReady: () => setState('ready'),
+        });
       })
       .catch(() => !cancelled && setState('flat'));
     return () => {
       cancelled = true;
-      dispose?.();
+      sceneRef.current?.dispose();
+      sceneRef.current = null;
     };
-  }, [src]);
+  }, [src, cutout]);
+
+  useEffect(() => {
+    skyRef.current = sky;
+    sceneRef.current?.setPhase(sky);
+  }, [sky]);
 
   if (state === 'flat') {
     return (
-      <div className="shell lg:absolute lg:inset-y-0 lg:right-[max(0px,calc((100vw-76rem)/2))] lg:flex lg:w-[42%] lg:items-center">
+      <div className="shell stage-flat">
         <div className="w-full">
           <Portrait />
         </div>
@@ -49,9 +70,7 @@ export default function HeroStage() {
     <div
       ref={hostRef}
       {...(src ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': true })}
-      className={`stage h-[25rem] transition-opacity duration-700 sm:h-[32rem] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[57%] xl:w-[64%] ${
-        state === 'ready' ? 'opacity-100' : 'opacity-0'
-      }`}
+      className={`stage transition-opacity duration-700 ${state === 'ready' ? 'opacity-100' : 'opacity-0'}`}
     />
   );
 }

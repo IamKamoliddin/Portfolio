@@ -21,7 +21,7 @@ export default function Navbar({ theme, onToggleTheme, onOpenMenu }) {
   useEffect(() => {
     if (!open) return undefined;
     const page = [document.getElementById('main'), document.querySelector('footer')];
-    const desktop = matchMedia('(min-width: 64rem)');
+    const desktop = matchMedia('(min-width: 48rem)');
     const close = () => setOpen(false);
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return;
@@ -41,29 +41,29 @@ export default function Navbar({ theme, onToggleTheme, onOpenMenu }) {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur-md">
-      <nav aria-label="Main" className="shell flex h-16 items-center justify-between gap-4">
+    <header className="sticky top-0 pt-[env(safe-area-inset-top)] z-40 border-b border-line bg-bg/90 backdrop-blur-md">
+      <nav aria-label="Main" className="shell flex h-(--header) items-center justify-between gap-4">
         <a
           href="#home"
           onClick={() => setOpen(false)}
-          className="display -ml-1 flex min-h-11 items-center px-1 text-xl transition-colors hover:text-accent"
+          className="display -ml-1 flex min-h-11 min-w-11 items-center px-1 text-xl transition-colors hover:text-accent"
           aria-label={`${personalInfo.initials}, ${personalInfo.name}, back to top`}
         >
           {personalInfo.initials}
         </a>
 
-        <ul className="hidden items-center lg:flex">
+        <ul className="hidden items-center md:flex">
           {navigation.map(({ id, label }) => (
             <li key={id}>
               <a
                 href={`#${id}`}
                 aria-current={active === id ? 'location' : undefined}
-                className="group relative flex h-16 items-center px-4 text-[0.9375rem] font-medium text-muted transition-colors hover:text-ink aria-[current]:text-ink"
+                className="group relative flex h-(--header) items-center px-3 lg:px-4 text-[0.9375rem] font-medium text-muted transition-colors hover:text-ink aria-[current]:text-ink"
               >
                 {label}
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-4 -bottom-px h-0.5 origin-left scale-x-0 bg-line-strong transition-transform duration-300 ease-out-soft group-hover:scale-x-100 group-aria-[current]:scale-x-100 group-aria-[current]:bg-accent"
+                  className="absolute inset-x-3 -bottom-px lg:inset-x-4 h-0.5 origin-left scale-x-0 bg-line-strong transition-transform duration-300 ease-out-soft group-hover:scale-x-100 group-aria-[current]:scale-x-100 group-aria-[current]:bg-accent"
                 />
               </a>
             </li>
@@ -81,7 +81,7 @@ export default function Navbar({ theme, onToggleTheme, onOpenMenu }) {
           >
             <Search className="size-5" aria-hidden="true" />
             <span className="sr-only">Open command menu</span>
-            <kbd className="hidden font-sans text-sm lg:inline">{shortcut}</kbd>
+            <kbd className="hidden font-sans text-sm lg:pointer-fine:inline">{shortcut}</kbd>
           </button>
           <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           <button
@@ -91,16 +91,20 @@ export default function Navbar({ theme, onToggleTheme, onOpenMenu }) {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className="grid size-11 place-items-center rounded-[4px] hover:bg-surface-2 lg:hidden"
+            className="grid size-11 place-items-center rounded-[4px] hover:bg-surface-2 md:hidden"
           >
-            {open ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
+            {open ? (
+              <X className="size-6" aria-hidden="true" />
+            ) : (
+              <Menu className="size-6" aria-hidden="true" />
+            )}
           </button>
         </div>
       </nav>
 
       <m.div
         aria-hidden="true"
-        className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-accent lg:hidden"
+        className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-accent md:hidden"
         style={{ scaleX: scrollYProgress }}
       />
 
@@ -108,13 +112,13 @@ export default function Navbar({ theme, onToggleTheme, onOpenMenu }) {
         {open && (
           <m.div
             id="mobile-menu"
-            className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line bg-bg lg:hidden"
+            className="absolute inset-x-0 top-full h-[calc(100dvh-var(--header))] overflow-y-auto border-t border-line bg-bg md:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
           >
-            <ul className="shell flex flex-col py-4">
+            <ul className="shell flex flex-col py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               {navigation.map(({ id, label }, index) => (
                 <m.li
                   key={id}
@@ -127,7 +131,7 @@ export default function Navbar({ theme, onToggleTheme, onOpenMenu }) {
                     href={`#${id}`}
                     onClick={() => setOpen(false)}
                     aria-current={active === id ? 'location' : undefined}
-                    className="display flex items-center py-4 text-3xl aria-[current]:text-accent"
+                    className="display flex items-center py-[clamp(0.625rem,2dvh,1rem)] text-[clamp(1.375rem,4dvh,1.875rem)] aria-[current]:text-accent"
                   >
                     {label}
                   </a>

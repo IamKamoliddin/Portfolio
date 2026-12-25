@@ -1,7 +1,12 @@
 import { personalInfo } from '../data/personalInfo.js';
 
 /** Where the form posts to. Without it, the contact section shows links only. */
-export const contactEndpoint = import.meta.env.VITE_CONTACT_ENDPOINT || personalInfo.contactFormEndpoint;
+const configured = import.meta.env.VITE_CONTACT_ENDPOINT || personalInfo.contactFormEndpoint;
+// Only over an encrypted connection: the message holds a visitor's email.
+export const contactEndpoint = configured?.startsWith('https://') ? configured : null;
+
+/** Longest text each field accepts. */
+export const LIMITS = { name: 100, email: 254, subject: 150, message: 5000 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -23,6 +28,8 @@ export async function sendContact(endpoint, values) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify(values),
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
     signal: AbortSignal.timeout(15000),
   });
   if (!response.ok) throw new Error(`Contact endpoint answered ${response.status}`);

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { CircleAlert, CircleCheck } from 'lucide-react';
 import Button from './Button.jsx';
-import { contactEndpoint, sendContact, validateContact } from '../lib/contactForm.js';
+import { LIMITS, contactEndpoint, sendContact, validateContact } from '../lib/contactForm.js';
 
 const empty = { name: '', email: '', subject: '', message: '' };
 
@@ -36,6 +36,7 @@ function Field({ field, value, error, onChange, onBlur }) {
         onChange={onChange}
         onBlur={onBlur}
         required
+        maxLength={LIMITS[name]}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `contact-${name}-error` : undefined}
         autoComplete={autoComplete}

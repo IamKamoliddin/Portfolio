@@ -9,7 +9,7 @@ export default function Portrait() {
   const { portrait, initials } = personalInfo;
 
   return (
-    <div className="relative h-[21rem] overflow-hidden rounded-card border border-line bg-surface sm:h-[26rem] lg:h-[33rem]">
+    <div className="relative h-[21rem] max-h-[80dvh] overflow-hidden rounded-card border border-line bg-surface sm:h-[26rem] lg:h-[33rem]">
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <clipPath id="arch-clip" clipPathUnits="objectBoundingBox">
           <path d={ARCH} />

@@ -15,6 +15,8 @@ export const personalInfo = {
     city: 'Tashkent',
     country: 'Uzbekistan',
     timeZone: 'Asia/Tashkent',
+    latitude: 41.31,
+    longitude: 69.24,
   },
 
   // Set `show` to false to hide the indicator in the hero.
@@ -33,6 +35,9 @@ export const personalInfo = {
   // 900 x 1200 px), then set src to '/images/portrait.jpg'.
   portrait: {
     src: '/images/portrait.jpg',
+    // The same photo without its background, for the 3D portal. Set it to
+    // null after changing the photo, until you have a new cutout.
+    cutout: '/images/portrait-cutout.webp',
     alt: 'Portrait of Kamoliddin Rajabov',
   },
 
@@ -63,13 +68,13 @@ export const personalInfo = {
       'What keeps me interested is the problem-solving. A raw dataset or an empty code editor both start as a question, and I like working through it until there is something practical at the end.',
       'I’m still early in my path and I treat it that way: I keep learning, and I build projects to test what I’ve learned. In the long run I want to work with international teams and create solutions that make a meaningful difference.',
     ],
-    // Shown as a small notebook-style table next to the text.
+    // Shown as tiles under the text. Icons: study, interests, learning, travel.
+    // The globe above them uses `location`.
     facts: [
-      { field: 'location', value: 'Tashkent, Uzbekistan' },
-      { field: 'studying', value: 'Information Technology' },
-      { field: 'interests', value: 'Data analytics, software and web development, AI' },
-      { field: 'learning', value: 'Always' },
-      { field: 'open_to', value: 'International opportunities' },
+      { icon: 'study', field: 'Studying', value: 'Information Technology' },
+      { icon: 'interests', field: 'Interests', value: 'Data analytics, software and web development, AI' },
+      { icon: 'learning', field: 'Learning', value: 'Always' },
+      { icon: 'travel', field: 'Open to', value: 'International opportunities' },
     ],
   },
 
